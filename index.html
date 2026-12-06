@@ -188,7 +188,7 @@ window.QG_CONFIG = { SUPABASE_URL: "https://tdroirqqnwsnerbqebgj.supabase.co", S
 </script>
 <script>
 (function(){
-  var cfg=window.QG_CONFIG||{}; var ALL=[];
+  var cfg=window.QG_CONFIG||{}; var ALL=[]; var BTN_TEXT='حمّل من هنا';
   var BG_PRESETS = {
     navy:     { name:'\u0643\u062d\u0644\u064a \u0645\u0644\u0643\u064a', css:'radial-gradient(900px 520px at 85% 8%, rgba(91,140,255,.22), transparent 62%), radial-gradient(800px 520px at 8% 38%, rgba(160,80,255,.18), transparent 62%), radial-gradient(900px 600px at 70% 72%, rgba(40,120,220,.14), transparent 65%), radial-gradient(700px 500px at 15% 95%, rgba(120,70,230,.16), transparent 65%), linear-gradient(180deg, #060913 0%, #0a1030 35%, #0b0d28 65%, #070a1c 100%)' },
     violet:   { name:'\u0628\u0646\u0641\u0633\u062c\u064a \u0641\u062e\u0645', css:'radial-gradient(900px 520px at 80% 10%, rgba(190,80,255,.25), transparent 62%), radial-gradient(800px 560px at 10% 50%, rgba(255,70,170,.14), transparent 62%), radial-gradient(800px 500px at 75% 90%, rgba(110,70,255,.2), transparent 65%), linear-gradient(180deg, #060913 0%, #120a2e 35%, #170b33 65%, #0b0620 100%)' },
@@ -216,7 +216,7 @@ window.QG_CONFIG = { SUPABASE_URL: "https://tdroirqqnwsnerbqebgj.supabase.co", S
     card.appendChild(el('p','',g.desc||''));
     if(g.paid){ card.appendChild(el('span','price', g.price ? ('\u0627\u0644\u0633\u0639\u0631: '+g.price) : '\u0644\u0639\u0628\u0629 \u0645\u062f\u0641\u0648\u0639\u0629')); }
     else { card.appendChild(el('span','free','\u2713 \u0645\u062c\u0627\u0646\u064a\u0629')); }
-    var a=el('a','btn','\u0627\u0641\u062a\u062d \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0631\u0633\u0645\u064a\u0629 \u0641\u064a Meta'); a.target='_blank'; a.rel='noopener';
+    var a=el('a','btn',BTN_TEXT); a.target='_blank'; a.rel='noopener';
     var u=safeUrl(g.link); if(u) a.href=u;
     card.appendChild(a); return card;
   }
@@ -259,6 +259,7 @@ window.QG_CONFIG = { SUPABASE_URL: "https://tdroirqqnwsnerbqebgj.supabase.co", S
     if(m.paid_title) lastWordTitle(g('tPaid'), m.paid_title);
     if(m.paid_sub) g('sPaid').textContent=m.paid_sub;
     if(m.footer_text) setRich(g('fText'), m.footer_text, '');
+    if(m.btn_text){ BTN_TEXT=m.btn_text; render(); }
     var page=document.querySelector('.page');
     if(m.bg_preset==='custom' && /^https:\/\//i.test(m.bg_image||'')){
       page.style.background='linear-gradient(rgba(6,9,19,.5), rgba(6,9,19,.78)), url("'+m.bg_image.replace(/"/g,'%22')+'") center top / cover no-repeat';
