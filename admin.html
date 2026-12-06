@@ -81,6 +81,15 @@
       <label>صورة اللعبة</label>
       <input type="file" id="f_img" accept="image/*">
       <img class="img-preview" id="imgPreview">
+      <label>نوع اللعبة *</label>
+      <select id="f_paid" onchange="togglePrice()" style="width:100%;padding:11px;border-radius:10px;background:#0b1020;color:#fff;border:1px solid rgba(255,255,255,.15);font-size:1rem">
+        <option value="free">مجانية</option>
+        <option value="paid">مدفوعة</option>
+      </select>
+      <div id="priceBox" style="display:none">
+        <label>السعر (مثال: $9.99)</label>
+        <input type="text" id="f_price" placeholder="$9.99" style="direction:ltr">
+      </div>
       <label>رابط التحميل *</label>
       <input type="url" id="f_link" placeholder="https://www.meta.com/experiences/..." style="direction:ltr">
       <button class="btn" id="saveBtn" onclick="saveGame()">حفظ اللعبة</button>
@@ -161,7 +170,7 @@ async function saveGame(){
       if(up.error) throw up.error;
       imageUrl = sb.storage.from('game-images').getPublicUrl(path).data.publicUrl;
     }
-    var row = { name_ar: ar, name_en: $('f_en').value.trim() || null, tag: $('f_tag').value.trim() || null, description: desc, link: link, image_url: imageUrl };
+    var row = { name_ar: ar, name_en: $('f_en').value.trim() || null, tag: $('f_tag').value.trim() || null, description: desc, link: link, image_url: imageUrl, is_paid: $('f_paid').value==='paid', price: ($('f_paid').value==='paid' ? ($('f_price').value.trim()||null) : null) };
     var res = editingId ? await sb.from('games').update(row).eq('id', editingId) : await sb.from('games').insert(row);
     if(res.error) throw res.error;
     resetForm(); await renderList();
@@ -169,9 +178,10 @@ async function saveGame(){
   btn.disabled = false; btn.textContent = 'حفظ اللعبة';
 }
 
+function togglePrice(){ $('priceBox').style.display = $('f_paid').value==='paid' ? 'block' : 'none'; }
 function resetForm(){
   ['f_ar','f_en','f_tag','f_desc','f_link'].forEach(function(id){ $(id).value=''; });
-  $('f_img').value=''; $('imgPreview').style.display='none';
+  $('f_img').value=''; $('imgPreview').style.display='none'; $('f_paid').value='free'; $('f_price').value=''; togglePrice();
   pendingFile = null; existingImg = null; editingId = null; $('formTitle').textContent='إضافة لعبة';
 }
 
@@ -179,6 +189,7 @@ async function editGame(id){
   var r = await sb.from('games').select('*').eq('id', id).single(); var g = r.data; if(!g) return;
   $('f_ar').value = g.name_ar||''; $('f_en').value = g.name_en||''; $('f_tag').value = g.tag||'';
   $('f_desc').value = g.description||''; $('f_link').value = g.link||'';
+  $('f_paid').value = g.is_paid ? 'paid' : 'free'; $('f_price').value = g.price||''; togglePrice();
   existingImg = g.image_url; pendingFile = null;
   if(g.image_url){ var pv=$('imgPreview'); pv.src=g.image_url; pv.style.display='block'; }
   editingId = id; $('formTitle').textContent = 'تعديل لعبة'; window.scrollTo(0,0);
@@ -202,7 +213,7 @@ async function renderList(){
     else { var ni=document.createElement('div'); ni.className='noimg'; ni.textContent='بدون صورة'; row.appendChild(ni); }
     var info = document.createElement('div'); info.className='info';
     var b = document.createElement('b'); b.textContent = g.name_ar||''; info.appendChild(b);
-    var s = document.createElement('span'); s.textContent = g.link||''; info.appendChild(s);
+    var s = document.createElement('span'); s.textContent = (g.is_paid ? 'مدفوعة' + (g.price ? ' ' + g.price : '') : 'مجانية') + ' | ' + (g.link||''); info.appendChild(s);
     row.appendChild(info);
     var be = document.createElement('button'); be.className='edit'; be.textContent='تعديل'; be.onclick = function(){ editGame(g.id); }; row.appendChild(be);
     var bd = document.createElement('button'); bd.className='del'; bd.textContent='حذف'; bd.onclick = function(){ delGame(g.id); }; row.appendChild(bd);
