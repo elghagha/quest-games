@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | كويست غيمز</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI', Tahoma, Arial, sans-serif; background:#060913; color:#e8ecf4; min-height:100vh; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; padding:16px 26px; border-bottom:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.02); }
+  .topbar b { color:#fff; font-size:1.05rem; }
+  .topbar a { color:#8b93ad; text-decoration:none; font-size:.9rem; }
+  .topbar a:hover { color:#fff; }
+  .center { min-height:70vh; display:flex; align-items:center; justify-content:center; padding:30px; }
+  .box { width:100%; max-width:400px; background:linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:30px; }
+  .box h2 { color:#fff; font-size:1.3rem; margin-bottom:18px; text-align:center; }
+  label { display:block; color:#9aa3bb; font-size:.88rem; margin:14px 0 6px; }
+  input[type=text], input[type=password], input[type=url], textarea {
+    width:100%; background:#0b101f; border:1px solid rgba(255,255,255,.14); color:#e8ecf4;
+    border-radius:10px; padding:11px 13px; font-size:.95rem; font-family:inherit;
+  }
+  input:focus, textarea:focus { outline:none; border-color:#5b8cff; }
+  textarea { resize:vertical; min-height:80px; }
+  .btn { display:block; width:100%; margin-top:20px; padding:12px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(90deg,#3f6cff,#7a4dff); color:#fff; font-weight:bold; font-size:1rem; font-family:inherit; }
+  .btn:hover { filter:brightness(1.15); }
+  .err { color:#ff7b72; font-size:.85rem; margin-top:10px; text-align:center; min-height:1.2em; }
+  .wrap { max-width:900px; margin:0 auto; padding:30px 22px 60px; }
+  .notice { background:rgba(255,200,60,.08); border:1px solid rgba(255,200,60,.3); color:#ffd97a; border-radius:12px; padding:13px 16px; font-size:.88rem; line-height:1.7; margin-bottom:24px; }
+  .panel-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+  @media (max-width:760px){ .panel-grid{ grid-template-columns:1fr; } }
+  .card-box { background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:24px; }
+  .card-box h3 { color:#fff; font-size:1.1rem; margin-bottom:4px; }
+  .card-box .sub { color:#6b7490; font-size:.82rem; margin-bottom:8px; }
+  .img-preview { width:100%; height:140px; object-fit:cover; border-radius:10px; margin-top:10px; display:none; border:1px solid rgba(255,255,255,.12); }
+  input[type=file] { color:#9aa3bb; font-size:.85rem; margin-top:6px; }
+  .row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.07); }
+  .row img { width:64px; height:44px; object-fit:cover; border-radius:8px; flex-shrink:0; }
+  .row .noimg { width:64px; height:44px; border-radius:8px; background:#141a2c; display:flex; align-items:center; justify-content:center; color:#4a5370; font-size:.7rem; flex-shrink:0; }
+  .row .info { flex:1; min-width:0; }
+  .row .info b { color:#fff; font-size:.95rem; display:block; }
+  .row .info span { color:#6b7490; font-size:.78rem; direction:ltr; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row button { border:none; border-radius:8px; padding:7px 12px; cursor:pointer; font-size:.8rem; font-family:inherit; }
+  .edit { background:rgba(91,140,255,.15); color:#8fb0ff; border:1px solid rgba(91,140,255,.35) !important; }
+  .del { background:rgba(255,90,90,.12); color:#ff8a8a; border:1px solid rgba(255,90,90,.3) !important; }
+  .empty { color:#5f6880; text-align:center; padding:22px 0; font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <b>لوحة تحكم كويست غيمز</b>
+  <span><a href="#" id="logoutBtn" onclick="doLogout();return false" style="display:none;margin-left:14px">تسجيل خروج</a> <a href="index.html">↩ الموقع</a></span>
+</div>
+
+<div class="center" id="loginView">
+  <div class="box">
+    <h2>دخول المشرف</h2>
+    <label>البريد الإلكتروني</label>
+    <input type="text" id="email" autocomplete="username" style="direction:ltr">
+    <label>كلمة المرور</label>
+    <input type="password" id="pass1" autocomplete="current-password">
+    <button class="btn" onclick="doLogin()">دخول</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="wrap" id="panelView" style="display:none">
+  <div class="notice">الألعاب التي تضيفها هنا تظهر مباشرة في الموقع لكل الزوار.</div>
+  <div class="panel-grid">
+    <div class="card-box">
+      <h3 id="formTitle">إضافة لعبة</h3>
+      <div class="sub">الحقول الأساسية: الاسم، النبذة، الصورة، ورابط التحميل</div>
+      <label>اسم اللعبة (عربي) *</label>
+      <input type="text" id="f_ar" placeholder="مثال: غوريلا تاغ">
+      <label>الاسم الإنجليزي</label>
+      <input type="text" id="f_en" placeholder="Gorilla Tag">
+      <label>التصنيف</label>
+      <input type="text" id="f_tag" placeholder="مثال: تصويب جماعي">
+      <label>نبذة عن اللعبة *</label>
+      <textarea id="f_desc" placeholder="وصف قصير يظهر تحت اسم اللعبة"></textarea>
+      <label>صورة اللعبة</label>
+      <input type="file" id="f_img" accept="image/*">
+      <img class="img-preview" id="imgPreview">
+      <label>رابط التحميل *</label>
+      <input type="url" id="f_link" placeholder="https://www.meta.com/experiences/..." style="direction:ltr">
+      <button class="btn" id="saveBtn" onclick="saveGame()">حفظ اللعبة</button>
+      <div class="err" id="formErr"></div>
+    </div>
+    <div class="card-box">
+      <h3>الألعاب المضافة</h3>
+      <div class="sub">كل الألعاب المعروضة في الموقع، يمكنك تعديل أي لعبة أو حذفها</div>
+      <div id="list"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Public project settings (the anon key is meant to be public; access is limited by database rules).
+window.QG_CONFIG = { SUPABASE_URL: "https://tdroirqqnwsnerbqebgj.supabase.co", SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkcm9pcnFxbndzbmVyYnFlYmdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NDg4NjAsImV4cCI6MjExMjEyNDg2MH0.lMZKFpJUp2Xsf4nbCavHHAOj9-S-amKVmw4zfrU9BFo" };
+
+</script>
+<script>
+var cfg = window.QG_CONFIG || {};
+var sb = null, editingId = null, pendingFile = null, existingImg = null;
+function $(id){ return document.getElementById(id); }
+
+function init(){
+  if(!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase){
+    $('loginErr').textContent = 'اللوحة غير مربوطة بقاعدة البيانات بعد.'; return;
+  }
+  sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  sb.auth.getSession().then(function(r){ if(r.data.session) showPanel(); });
+}
+
+async function doLogin(){
+  var err = $('loginErr'); err.textContent='';
+  if(!sb){ return; }
+  var r = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass1').value });
+  if(r.error){ err.textContent = 'البريد أو كلمة المرور غير صحيحة'; return; }
+  showPanel();
+}
+async function doLogout(){ await sb.auth.signOut(); location.reload(); }
+
+function showPanel(){
+  $('loginView').style.display='none'; $('panelView').style.display='block'; $('logoutBtn').style.display='inline';
+  renderList();
+}
+
+$('f_img').addEventListener('change', function(e){
+  var file = e.target.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement('canvas');
+      var scale = Math.min(1, 900 / img.width);
+      canvas.width = img.width * scale; canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(function(b){
+        pendingFile = b;
+        var pv = $('imgPreview'); pv.src = URL.createObjectURL(b); pv.style.display = 'block';
+      }, 'image/jpeg', 0.82);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+async function saveGame(){
+  var err = $('formErr'); err.textContent='';
+  var ar = $('f_ar').value.trim(), desc = $('f_desc').value.trim(), link = $('f_link').value.trim();
+  if(!ar || !desc || !link){ err.textContent = 'الاسم والنبذة ورابط التحميل مطلوبة'; return; }
+  if(!/^https?:\/\//i.test(link)){ err.textContent = 'الرابط لازم يبدأ بـ https://'; return; }
+  var btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+  try {
+    var imageUrl = existingImg;
+    if(pendingFile){
+      var path = Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
+      var up = await sb.storage.from('game-images').upload(path, pendingFile, { contentType:'image/jpeg' });
+      if(up.error) throw up.error;
+      imageUrl = sb.storage.from('game-images').getPublicUrl(path).data.publicUrl;
+    }
+    var row = { name_ar: ar, name_en: $('f_en').value.trim() || null, tag: $('f_tag').value.trim() || null, description: desc, link: link, image_url: imageUrl };
+    var res = editingId ? await sb.from('games').update(row).eq('id', editingId) : await sb.from('games').insert(row);
+    if(res.error) throw res.error;
+    resetForm(); await renderList();
+  } catch(e){ err.textContent = 'تعذر الحفظ: ' + (e.message || e); }
+  btn.disabled = false; btn.textContent = 'حفظ اللعبة';
+}
+
+function resetForm(){
+  ['f_ar','f_en','f_tag','f_desc','f_link'].forEach(function(id){ $(id).value=''; });
+  $('f_img').value=''; $('imgPreview').style.display='none';
+  pendingFile = null; existingImg = null; editingId = null; $('formTitle').textContent='إضافة لعبة';
+}
+
+async function editGame(id){
+  var r = await sb.from('games').select('*').eq('id', id).single(); var g = r.data; if(!g) return;
+  $('f_ar').value = g.name_ar||''; $('f_en').value = g.name_en||''; $('f_tag').value = g.tag||'';
+  $('f_desc').value = g.description||''; $('f_link').value = g.link||'';
+  existingImg = g.image_url; pendingFile = null;
+  if(g.image_url){ var pv=$('imgPreview'); pv.src=g.image_url; pv.style.display='block'; }
+  editingId = id; $('formTitle').textContent = 'تعديل لعبة'; window.scrollTo(0,0);
+}
+
+async function delGame(id){
+  if(!confirm('حذف هذه اللعبة؟')) return;
+  var r = await sb.from('games').delete().eq('id', id);
+  if(r.error){ $('formErr').textContent = 'تعذر الحذف'; return; }
+  renderList();
+}
+
+async function renderList(){
+  var el = $('list'); el.innerHTML = '';
+  var r = await sb.from('games').select('*').order('created_at', { ascending: true });
+  var games = r.data || [];
+  if(!games.length){ el.innerHTML = '<div class="empty">لا توجد ألعاب مضافة بعد</div>'; return; }
+  games.forEach(function(g){
+    var row = document.createElement('div'); row.className='row';
+    if(g.image_url){ var im=document.createElement('img'); im.src=g.image_url; row.appendChild(im); }
+    else { var ni=document.createElement('div'); ni.className='noimg'; ni.textContent='بدون صورة'; row.appendChild(ni); }
+    var info = document.createElement('div'); info.className='info';
+    var b = document.createElement('b'); b.textContent = g.name_ar||''; info.appendChild(b);
+    var s = document.createElement('span'); s.textContent = g.link||''; info.appendChild(s);
+    row.appendChild(info);
+    var be = document.createElement('button'); be.className='edit'; be.textContent='تعديل'; be.onclick = function(){ editGame(g.id); }; row.appendChild(be);
+    var bd = document.createElement('button'); bd.className='del'; bd.textContent='حذف'; bd.onclick = function(){ delGame(g.id); }; row.appendChild(bd);
+    el.appendChild(row);
+  });
+}
+init();
+</script>
+</body>
+</html>
