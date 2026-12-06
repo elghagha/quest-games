@@ -44,6 +44,17 @@
   .edit { background:rgba(91,140,255,.15); color:#8fb0ff; border:1px solid rgba(91,140,255,.35) !important; }
   .del { background:rgba(255,90,90,.12); color:#ff8a8a; border:1px solid rgba(255,90,90,.3) !important; }
   .empty { color:#5f6880; text-align:center; padding:22px 0; font-size:.9rem; }
+ .tabs { display:flex; gap:10px; margin-bottom:22px; }
+  .tabs button { flex:1; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:#9aa3bb; font-size:1rem; cursor:pointer; font-family:inherit; font-weight:bold; }
+  .tabs button.on { background:linear-gradient(90deg,#3f6cff,#7a4dff); color:#fff; border-color:transparent; }
+  .set-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+  @media (max-width:760px){ .set-grid{ grid-template-columns:1fr; } }
+  .swatches { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px; }
+  .sw { height:74px; border-radius:12px; border:2px solid rgba(255,255,255,.12); cursor:pointer; position:relative; background-size:cover; background-position:center; }
+  .sw span { position:absolute; bottom:5px; right:7px; left:7px; font-size:.72rem; color:#fff; text-shadow:0 1px 4px #000; text-align:center; }
+  .sw.sel { border-color:#6f8fff; box-shadow:0 0 0 3px rgba(91,140,255,.35); }
+  .ok { color:#3ddc84; font-size:.88rem; margin-top:10px; text-align:center; min-height:1.2em; }
+  .btn.alt { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); margin-top:10px; font-weight:normal; }
 </style>
 </head>
 <body>
@@ -65,6 +76,8 @@
 </div>
 
 <div class="wrap" id="panelView" style="display:none">
+  <div class="tabs"><button id="tabBtnGames" class="on" onclick="showTab('games')">الألعاب</button><button id="tabBtnSettings" onclick="showTab('settings')">إعدادات الموقع</button></div>
+  <div id="tabGames">
   <div class="notice">الألعاب التي تضيفها هنا تظهر مباشرة في الموقع لكل الزوار.</div>
   <div class="panel-grid">
     <div class="card-box">
@@ -101,6 +114,49 @@
       <div id="list"></div>
     </div>
   </div>
+  </div>
+
+  <div id="tabSettings" style="display:none">
+    <div class="notice">أي تغيير تحفظه هنا يظهر في الموقع مباشرة لكل الزوار. اترك الحقل فاضي لو تبي النص الافتراضي. صورة النظارة في أعلى الصفحة ثابتة.</div>
+    <div class="set-grid">
+      <div class="card-box">
+        <h3>النصوص</h3>
+        <div class="sub">اكتب النص الجديد أو اتركه فاضي للافتراضي</div>
+        <label>اسم الموقع (عنوان التبويب في المتصفح)</label>
+        <input type="text" id="s_site_name" data-def="كويست غيمز | ألعاب Meta Quest">
+        <label>الشارة الصغيرة فوق العنوان</label>
+        <input type="text" id="s_hero_badge" data-def="مكتبة ألعاب الواقع الافتراضي">
+        <label>العنوان الرئيسي (سطر جديد = Enter)</label>
+        <textarea id="s_hero_title" style="min-height:70px" data-def="ألعاب Meta Quest&#10;المجانية في مكان واحد"></textarea>
+        <label>الكلمة الملونة داخل العنوان</label>
+        <input type="text" id="s_hero_highlight" data-def="Meta Quest">
+        <label>النص تحت العنوان</label>
+        <textarea id="s_hero_sub" data-def="اخترنا لك أفضل الألعاب المجانية لنظارات ميتا كويست. اضغط على أي لعبة لتنتقل لصفحتها الرسمية في متجر Meta وتثبّتها على نظارتك مباشرة."></textarea>
+        <label>عنوان قسم المجانية</label>
+        <input type="text" id="s_free_title" data-def="الألعاب المجانية">
+        <label>وصف قسم المجانية</label>
+        <input type="text" id="s_free_sub" data-def="كل الروابط رسمية وآمنة من متجر Meta">
+        <label>عنوان قسم المدفوعة</label>
+        <input type="text" id="s_paid_title" data-def="الألعاب المدفوعة">
+        <label>وصف قسم المدفوعة</label>
+        <input type="text" id="s_paid_sub" data-def="ألعاب بسعر في متجر Meta الرسمي. السعر الظاهر قد يتغير حسب المتجر">
+        <label>نص أسفل الصفحة (سطر جديد = Enter)</label>
+        <textarea id="s_footer_text" data-def="هذا الموقع دليل تعريفي فقط ولا يستضيف أي ملفات ألعاب. جميع الألعاب تُحمَّل من متجر Meta الرسمي عبر الروابط أعلاه.&#10;أسماء الألعاب والعلامات التجارية ملك لأصحابها."></textarea>
+      </div>
+      <div class="card-box">
+        <h3>الخلفية</h3>
+        <div class="sub">اختر تصميم جاهز أو ارفع صورة خاصة فيك</div>
+        <div class="swatches" id="swatches"></div>
+        <label>أو ارفع صورة خلفية</label>
+        <input type="file" id="s_bgfile" accept="image/*">
+        <div class="sub" style="margin-top:8px">يفضّل صورة غامقة وعريضة. الموقع يعتّمها تلقائياً عشان النص يبقى واضح.</div>
+        <button class="btn" id="setSave" onclick="saveSettings()">حفظ الإعدادات</button>
+        <button class="btn alt" onclick="resetSettings()">إرجاع كل شيء للافتراضي</button>
+        <div class="err" id="setErr"></div>
+        <div class="ok" id="setOk"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -114,6 +170,78 @@ var cfg = window.QG_CONFIG || {};
 var sb = null, editingId = null, pendingFile = null, existingImg = null;
 function $(id){ return document.getElementById(id); }
 
+var BG_PRESETS = {
+    navy:     { name:'\u0643\u062d\u0644\u064a \u0645\u0644\u0643\u064a', css:'radial-gradient(900px 520px at 85% 8%, rgba(91,140,255,.22), transparent 62%), radial-gradient(800px 520px at 8% 38%, rgba(160,80,255,.18), transparent 62%), radial-gradient(900px 600px at 70% 72%, rgba(40,120,220,.14), transparent 65%), radial-gradient(700px 500px at 15% 95%, rgba(120,70,230,.16), transparent 65%), linear-gradient(180deg, #060913 0%, #0a1030 35%, #0b0d28 65%, #070a1c 100%)' },
+    violet:   { name:'\u0628\u0646\u0641\u0633\u062c\u064a \u0641\u062e\u0645', css:'radial-gradient(900px 520px at 80% 10%, rgba(190,80,255,.25), transparent 62%), radial-gradient(800px 560px at 10% 50%, rgba(255,70,170,.14), transparent 62%), radial-gradient(800px 500px at 75% 90%, rgba(110,70,255,.2), transparent 65%), linear-gradient(180deg, #060913 0%, #120a2e 35%, #170b33 65%, #0b0620 100%)' },
+    ocean:    { name:'\u0623\u0632\u0631\u0642 \u0645\u062d\u064a\u0637\u064a', css:'radial-gradient(900px 520px at 85% 10%, rgba(0,200,220,.2), transparent 62%), radial-gradient(800px 520px at 10% 45%, rgba(30,120,255,.2), transparent 62%), radial-gradient(900px 560px at 70% 85%, rgba(0,150,200,.16), transparent 65%), linear-gradient(180deg, #060913 0%, #07203a 35%, #062a44 65%, #04141f 100%)' },
+    ember:    { name:'\u0646\u0627\u0631\u064a \u062f\u0627\u0641\u0626', css:'radial-gradient(900px 520px at 85% 8%, rgba(255,140,40,.2), transparent 62%), radial-gradient(800px 520px at 10% 45%, rgba(230,60,90,.16), transparent 62%), radial-gradient(800px 500px at 70% 88%, rgba(255,110,40,.13), transparent 65%), linear-gradient(180deg, #060913 0%, #1a0c14 35%, #200e12 65%, #0f0709 100%)' },
+    emerald:  { name:'\u0623\u062e\u0636\u0631 \u0632\u0645\u0631\u062f\u064a', css:'radial-gradient(900px 520px at 85% 10%, rgba(40,220,150,.17), transparent 62%), radial-gradient(800px 520px at 10% 45%, rgba(30,160,200,.15), transparent 62%), linear-gradient(180deg, #060913 0%, #08201f 35%, #082a27 65%, #041411 100%)' },
+    graphite: { name:'\u0631\u0645\u0627\u062f\u064a \u0623\u0646\u064a\u0642', css:'radial-gradient(900px 520px at 80% 8%, rgba(150,160,190,.12), transparent 62%), linear-gradient(180deg, #060913 0%, #10131c 35%, #161a26 65%, #0b0d14 100%)' }
+  };
+var setState = { bg_preset:'navy', bg_image:'' }, bgBlob = null;
+var SET_KEYS = ['site_name','hero_badge','hero_title','hero_highlight','hero_sub','free_title','free_sub','paid_title','paid_sub','footer_text'];
+function showTab(n){
+  $('tabGames').style.display = n==='games' ? 'block':'none';
+  $('tabSettings').style.display = n==='settings' ? 'block':'none';
+  $('tabBtnGames').className = n==='games' ? 'on':''; $('tabBtnSettings').className = n==='settings' ? 'on':'';
+  if(n==='settings') loadSettings();
+}
+function paintSwatches(){
+  var box=$('swatches'); box.innerHTML='';
+  Object.keys(BG_PRESETS).forEach(function(k){
+    var d=document.createElement('div'); d.className='sw'+(setState.bg_preset===k?' sel':''); d.style.background=BG_PRESETS[k].css; d.style.backgroundColor='#060913';
+    var s=document.createElement('span'); s.textContent=BG_PRESETS[k].name; d.appendChild(s);
+    d.onclick=function(){ setState.bg_preset=k; paintSwatches(); }; box.appendChild(d);
+  });
+  var src = bgBlob ? URL.createObjectURL(bgBlob) : setState.bg_image;
+  if(src){
+    var d=document.createElement('div'); d.className='sw'+(setState.bg_preset==='custom'?' sel':''); d.style.backgroundImage='url("'+String(src).replace(/"/g,'%22')+'")';
+    var s=document.createElement('span'); s.textContent='صورتي'; d.appendChild(s);
+    d.onclick=function(){ setState.bg_preset='custom'; paintSwatches(); }; box.appendChild(d);
+  }
+}
+async function loadSettings(){
+  var r = await sb.from('site_settings').select('key,value'); var m = {};
+  (r.data||[]).forEach(function(x){ if(x.value) m[x.key]=x.value; });
+  SET_KEYS.forEach(function(k){ var el=$('s_'+k); el.value = m[k] || ''; el.placeholder = el.getAttribute('data-def') || ''; });
+  setState.bg_preset = m.bg_preset || 'navy'; setState.bg_image = m.bg_image || ''; bgBlob = null; paintSwatches();
+  $('setErr').textContent=''; $('setOk').textContent='';
+}
+$('s_bgfile').addEventListener('change', function(e){
+  var file=e.target.files[0]; if(!file) return;
+  var rd=new FileReader(); rd.onload=function(ev){ var img=new Image(); img.onload=function(){
+    var sc=Math.min(1,1920/img.width), c=document.createElement('canvas'); c.width=img.width*sc; c.height=img.height*sc;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    c.toBlob(function(b){ bgBlob=b; setState.bg_preset='custom'; paintSwatches(); },'image/jpeg',0.8);
+  }; img.src=ev.target.result; }; rd.readAsDataURL(file);
+});
+async function saveSettings(){
+  $('setErr').textContent=''; $('setOk').textContent='';
+  var btn=$('setSave'); btn.disabled=true; btn.textContent='جاري الحفظ...';
+  try{
+    var imageUrl = setState.bg_image;
+    if(bgBlob){
+      var path='bg-'+Date.now()+'.jpg';
+      var up=await sb.storage.from('game-images').upload(path,bgBlob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
+      imageUrl=sb.storage.from('game-images').getPublicUrl(path).data.publicUrl;
+    }
+    var preset = setState.bg_preset; if(preset==='custom' && !imageUrl) preset='navy';
+    var vals = {}; SET_KEYS.forEach(function(k){ vals[k]=$('s_'+k).value.trim(); });
+    vals.bg_preset = preset; vals.bg_image = imageUrl || '';
+    var up=[], del=[];
+    Object.keys(vals).forEach(function(k){ if(vals[k]) up.push({key:k,value:vals[k],updated_at:new Date().toISOString()}); else del.push(k); });
+    if(up.length){ var r1=await sb.from('site_settings').upsert(up,{onConflict:'key'}); if(r1.error) throw r1.error; }
+    if(del.length){ var r2=await sb.from('site_settings').delete().in('key',del); if(r2.error) throw r2.error; }
+    await loadSettings(); $('setOk').textContent='تم الحفظ، التغييرات ظاهرة في الموقع الآن';
+  }catch(e){ $('setErr').textContent='تعذر الحفظ: '+(e.message||e); }
+  btn.disabled=false; btn.textContent='حفظ الإعدادات';
+}
+async function resetSettings(){
+  if(!confirm('إرجاع كل النصوص والخلفية للوضع الافتراضي؟')) return;
+  var r=await sb.from('site_settings').delete().neq('key','__none__');
+  if(r.error){ $('setErr').textContent='تعذر الإرجاع'; return; }
+  await loadSettings(); $('setOk').textContent='تم الإرجاع للافتراضي';
+}
 function init(){
   if(!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase){
     $('loginErr').textContent = 'اللوحة غير مربوطة بقاعدة البيانات بعد.'; return;
